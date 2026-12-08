@@ -2,12 +2,12 @@ import { spawn } from 'node:child_process';
 import { mkdir, writeFile, chmod } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { resolveVmSettings } from './config.js';
+import { resolveVmSettings, type VmSettings } from './config.ts';
 
 /**
  * Run ssh with an argument array (no shell), resolving with stdout.
  */
-function sshCat(settings, remote) {
+function sshCat(settings: VmSettings, remote: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const args = [
       '-i', settings.keyPath,
@@ -17,10 +17,10 @@ function sshCat(settings, remote) {
       'cat', remote,
     ];
     const child = spawn('ssh', args, { stdio: ['ignore', 'pipe', 'pipe'] });
-    const chunks = [];
+    const chunks: Buffer[] = [];
     let stderr = '';
-    child.stdout.on('data', (chunk) => chunks.push(chunk));
-    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.stdout.on('data', (chunk: Buffer) => chunks.push(chunk));
+    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk; });
     child.on('error', reject);
     child.on('close', (code) => {
       if (code === 0) resolve(Buffer.concat(chunks).toString('utf8'));
@@ -33,7 +33,7 @@ function sshCat(settings, remote) {
  * Download the remote env file over SSH and save it locally (mode 0600).
  * Returns the settings used and the path written.
  */
-export async function fetchVmEnv(outFile) {
+export async function fetchVmEnv(outFile?: string): Promise<{ settings: VmSettings; file: string }> {
   const settings = resolveVmSettings();
   const target = outFile
     ? path.resolve(outFile)
