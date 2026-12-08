@@ -3,19 +3,22 @@
   "version": "1.0.0",
   "description": "Environment variables management CLI tool with secure storage",
   "type": "module",
-  "main": "src/index.js",
+  "main": "dist/cli.js",
   "bin": {
-    "envman": "src/cli.js"
+    "envman": "dist/cli.js"
   },
   "files": [
-    "src",
+    "dist",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "start": "node src/cli.js",
-    "show": "node src/cli.js list",
-    "vm": "node src/cli.js vm fetch",
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "prepare": "tsc -p .",
+    "start": "node src/cli.ts",
+    "show": "node src/cli.ts list",
+    "vm": "node src/cli.ts vm fetch",
     "example": "node examples/secure-storage.js",
     "example:firebase": "node examples/firebase-storage.js",
     "test": "node --test tests/**/*.test.js"
@@ -33,5 +36,9 @@
   "license": "MIT",
   "dependencies": {
     "effect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
