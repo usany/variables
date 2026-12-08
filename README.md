@@ -27,7 +27,7 @@ A comprehensive Node.js CLI tool for managing environment variables safely. Feat
 ```bash
 npm install
 npm install sqlite3  # For secure storage
-chmod +x src/cli.js
+npm run build        # compiles src/*.ts to dist/ (Node 22.18+ can also run src/cli.ts directly)
 ```
 
 ## Usage
@@ -36,67 +36,67 @@ chmod +x src/cli.js
 
 #### Set a variable
 ```bash
-node src/cli.js set API_KEY "secret123"
-node src/cli.js set DB_HOST "localhost" --file .env.local
+node src/cli.ts set API_KEY "secret123"
+node src/cli.ts set DB_HOST "localhost" --file .env.local
 ```
 
 #### Get a variable
 ```bash
-node src/cli.js get API_KEY
+node src/cli.ts get API_KEY
 ```
 
 #### List all variables
 ```bash
-node src/cli.js list
-node src/cli.js list --format json
-node src/cli.js list --format shell
-node src/cli.js list --prefix DB_  # Filter by prefix
+node src/cli.ts list
+node src/cli.ts list --format json
+node src/cli.ts list --format shell
+node src/cli.ts list --prefix DB_  # Filter by prefix
 ```
 
 #### Delete a variable
 ```bash
-node src/cli.js delete API_KEY
-node src/cli.js del SECRET_TOKEN
-node src/cli.js rm PASSWORD
+node src/cli.ts delete API_KEY
+node src/cli.ts del SECRET_TOKEN
+node src/cli.ts rm PASSWORD
 ```
 
 ### File Operations
 
 #### Load variables from a file
 ```bash
-node src/cli.js load .env.example
+node src/cli.ts load .env.example
 ```
 
 #### Save variables to a file
 ```bash
-node src/cli.js save .env.backup
+node src/cli.ts save .env.backup
 ```
 
 #### Copy a file
 ```bash
-node src/cli.js copy .env .env.local
+node src/cli.ts copy .env .env.local
 ```
 
 #### Validate a file
 ```bash
-node src/cli.js validate .env
+node src/cli.ts validate .env
 ```
 
 #### Merge two files
 ```bash
-node src/cli.js merge .env.defaults .env.local
-node src/cli.js merge file1 file2 --format json
+node src/cli.ts merge .env.defaults .env.local
+node src/cli.ts merge file1 file2 --format json
 ```
 
 #### Compare two files
 ```bash
-node src/cli.js diff .env .env.example
+node src/cli.ts diff .env .env.example
 ```
 
 #### Export in shell format
 ```bash
-node src/cli.js export
-node src/cli.js export | bash  # Load into shell
+node src/cli.ts export
+node src/cli.ts export | bash  # Load into shell
 ```
 
 ## Usage
@@ -105,67 +105,67 @@ node src/cli.js export | bash  # Load into shell
 
 #### Set a variable
 ```bash
-node src/cli.js set API_KEY "secret123"
-node src/cli.js set DB_HOST "localhost" --file .env.local
+node src/cli.ts set API_KEY "secret123"
+node src/cli.ts set DB_HOST "localhost" --file .env.local
 ```
 
 #### Get a variable
 ```bash
-node src/cli.js get API_KEY
+node src/cli.ts get API_KEY
 ```
 
 #### List all variables
 ```bash
-node src/cli.js list
-node src/cli.js list --format json
-node src/cli.js list --format shell
-node src/cli.js list --prefix DB_  # Filter by prefix
+node src/cli.ts list
+node src/cli.ts list --format json
+node src/cli.ts list --format shell
+node src/cli.ts list --prefix DB_  # Filter by prefix
 ```
 
 #### Delete a variable
 ```bash
-node src/cli.js delete API_KEY
-node src/cli.js del SECRET_TOKEN
-node src/cli.js rm PASSWORD
+node src/cli.ts delete API_KEY
+node src/cli.ts del SECRET_TOKEN
+node src/cli.ts rm PASSWORD
 ```
 
 ### File Operations
 
 #### Load variables from a file
 ```bash
-node src/cli.js load .env.example
+node src/cli.ts load .env.example
 ```
 
 #### Save variables to a file
 ```bash
-node src/cli.js save .env.backup
+node src/cli.ts save .env.backup
 ```
 
 #### Copy a file
 ```bash
-node src/cli.js copy .env .env.local
+node src/cli.ts copy .env .env.local
 ```
 
 #### Validate a file
 ```bash
-node src/cli.js validate .env
+node src/cli.ts validate .env
 ```
 
 #### Merge two files
 ```bash
-node src/cli.js merge .env.defaults .env.local
-node src/cli.js merge file1 file2 --format json
+node src/cli.ts merge .env.defaults .env.local
+node src/cli.ts merge file1 file2 --format json
 ```
 
 #### Compare two files
 ```bash
-node src/cli.js diff .env .env.example
+node src/cli.ts diff .env .env.example
 ```
 
 #### Export in shell format
 ```bash
-node src/cli.js export
-node src/cli.js export | bash  # Load into shell
+node src/cli.ts export
+node src/cli.ts export | bash  # Load into shell
 ```
 
 ## Options
@@ -183,27 +183,27 @@ node src/cli.js export | bash  # Load into shell
 
 ```bash
 # Set production API key in specific file
-node src/cli.js set API_KEY "prod-key-123" --file .env.production
+node src/cli.ts set API_KEY "prod-key-123" --file .env.production
 
 # List all database variables as JSON
-node src/cli.js list --prefix DB_ --format json
+node src/cli.ts list --prefix DB_ --format json
 
 # Validate configuration
-node src/cli.js validate .env
+node src/cli.ts validate .env
 
 # Generate shell exports
-node src/cli.js export > env.sh
+node src/cli.ts export > env.sh
 source env.sh
 
 # Compare development and production configs
-node src/cli.js diff .env.development .env.production
+node src/cli.ts diff .env.development .env.production
 
 # Merge multiple environment files
-node src/cli.js merge .env.defaults .env.local
+node src/cli.ts merge .env.defaults .env.local
 
 # Use global environment variables
-node src/cli.js get PATH --global
-node src/cli.js list --global --format json
+node src/cli.ts get PATH --global
+node src/cli.ts list --global --format json
 ```
 
 ## File Format
@@ -272,7 +272,7 @@ See [DB_OPTIONS.md](./instructions/DB_OPTIONS.md) for detailed comparison.
 
 ```bash
 # Run file-based CLI
-node src/cli.js --help
+node src/cli.ts --help
 
 # Run example
 node examples/secure-storage.js
@@ -294,8 +294,8 @@ Development          →  Staging/Production      →  Enterprise
 ### Development (quick & easy)
 ```bash
 # Use .env files
-node src/cli.js set API_KEY "dev-key"
-node src/cli.js list
+node src/cli.ts set API_KEY "dev-key"
+node src/cli.ts list
 ```
 
 ## Security Summary
