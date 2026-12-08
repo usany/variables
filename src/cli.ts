@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 
-import { parseArgs } from './utils/parser.js';
-import { EnvManager } from './manager.js';
-import { logError, logSuccess, table, sectionTable } from './utils/logger.js';
-import { CONFIG_PATH, getSetting, setSetting, unsetSetting, listSettings } from './config.js';
-import { fetchVmEnv } from './vm.js';
+import { parseArgs } from './utils/parser.ts';
+import { EnvManager } from './manager.ts';
+import { logError, logSuccess, table, sectionTable } from './utils/logger.ts';
+import { CONFIG_PATH, getSetting, setSetting, unsetSetting, listSettings } from './config.ts';
+import { fetchVmEnv } from './vm.ts';
 
-async function handleConfig(params) {
+// A flag given without a value parses as `true`; treat that as "not set" for string options
+const str = (value: string | true | undefined): string | undefined =>
+  typeof value === 'string' ? value : undefined;
+
+async function handleConfig(params: string[]): Promise<void> {
   const [action, name, value] = params;
   switch (action) {
     case 'set':
@@ -35,7 +39,7 @@ async function handleConfig(params) {
   }
 }
 
-async function handleVm(params) {
+async function handleVm(params: string[]): Promise<void> {
   const [action, outFile] = params;
   if (action !== 'fetch') throw new Error('Usage: envman vm fetch [outputPath]');
   const { settings, file } = await fetchVmEnv(outFile);
@@ -44,12 +48,12 @@ async function handleVm(params) {
   sectionTable(sections);
 }
 
-async function main() {
+async function main(): Promise<void> {
   try {
     const args = parseArgs(process.argv.slice(2));
-    const file = args.options.file || args.options.f || '.env';
-    const format = args.options.format || 'table';
-    const globalMode = args.options.global || args.options.g;
+    const file = str(args.options.file) || str(args.options.f) || '.env';
+    const format = str(args.options.format) || 'table';
+    const globalMode = Boolean(args.options.global || args.options.g);
 
     if (!args.command || args.options.help || args.options.h) {
       showHelp();
@@ -72,24 +76,25 @@ async function main() {
     }
 
     const manager = new EnvManager(file, globalMode);
+    const [p0, p1] = args.params;
 
     switch (args.command) {
       case 'set':
-        if (args.params.length < 2) throw new Error('Usage: envman set <key> <value>');
-        await manager.set(args.params[0], args.params[1]);
-        logSuccess(`Set ${args.params[0]} = ${args.params[1]}`);
+        if (p0 === undefined || p1 === undefined) throw new Error('Usage: envman set <key> <value>');
+        await manager.set(p0, p1);
+        logSuccess(`Set ${p0} = ${p1}`);
         break;
 
       case 'get':
-        if (args.params.length < 1) throw new Error('Usage: envman get <key>');
-        const value = await manager.get(args.params[0]);
+        if (p0 === undefined) throw new Error('Usage: envman get <key>');
+        const value = await manager.get(p0);
         console.log(value || '');
         break;
 
       case 'list':
       case 'ls':
         const vars = await manager.list();
-        const prefix = args.options.prefix;
+        const prefix = str(args.options.prefix);
         const filtered = prefix ? Object.fromEntries(
           Object.entries(vars).filter(([k]) => k.startsWith(prefix))
         ) : vars;
@@ -114,32 +119,32 @@ async function main() {
       case 'delete':
       case 'del':
       case 'rm':
-        if (args.params.length < 1) throw new Error('Usage: envman delete <key>');
-        await manager.delete(args.params[0]);
-        logSuccess(`Deleted ${args.params[0]}`);
+        if (p0 === undefined) throw new Error('Usage: envman delete <key>');
+        await manager.delete(p0);
+        logSuccess(`Deleted ${p0}`);
         break;
 
       case 'load':
-        if (args.params.length < 1) throw new Error('Usage: envman load <file>');
-        const loaded = await manager.loadFromFile(args.params[0]);
-        logSuccess(`Loaded ${loaded} variables from ${args.params[0]}`);
+        if (p0 === undefined) throw new Error('Usage: envman load <file>');
+        const loaded = await manager.loadFromFile(p0);
+        logSuccess(`Loaded ${loaded} variables from ${p0}`);
         break;
 
       case 'save':
-        if (args.params.length < 1) throw new Error('Usage: envman save <file>');
-        await manager.saveToFile(args.params[0]);
-        logSuccess(`Saved variables to ${args.params[0]}`);
+        if (p0 === undefined) throw new Error('Usage: envman save <file>');
+        await manager.saveToFile(p0);
+        logSuccess(`Saved variables to ${p0}`);
         break;
 
       case 'copy':
-        if (args.params.length < 2) throw new Error('Usage: envman copy <source> <dest>');
-        await manager.copyFile(args.params[0], args.params[1]);
-        logSuccess(`Copied ${args.params[0]} to ${args.params[1]}`);
+        if (p0 === undefined || p1 === undefined) throw new Error('Usage: envman copy <source> <dest>');
+        await manager.copyFile(p0, p1);
+        logSuccess(`Copied ${p0} to ${p1}`);
         break;
 
       case 'validate':
-        if (args.params.length < 1) throw new Error('Usage: envman validate <file>');
-        const result = await manager.validate(args.params[0]);
+        if (p0 === undefined) throw new Error('Usage: envman validate <file>');
+        const result = await manager.validate(p0);
         if (result.valid) {
           logSuccess('File is valid');
         } else {
@@ -149,8 +154,8 @@ async function main() {
         break;
 
       case 'merge':
-        if (args.params.length < 2) throw new Error('Usage: envman merge <file1> <file2>');
-        const merged = await manager.merge(args.params[0], args.params[1]);
+        if (p0 === undefined || p1 === undefined) throw new Error('Usage: envman merge <file1> <file2>');
+        const merged = await manager.merge(p0, p1);
         if (format === 'json') {
           console.log(JSON.stringify(merged, null, 2));
         } else {
@@ -159,8 +164,8 @@ async function main() {
         break;
 
       case 'diff':
-        if (args.params.length < 2) throw new Error('Usage: envman diff <file1> <file2>');
-        const diff = await manager.diff(args.params[0], args.params[1]);
+        if (p0 === undefined || p1 === undefined) throw new Error('Usage: envman diff <file1> <file2>');
+        const diff = await manager.diff(p0, p1);
         console.log(diff);
         break;
 
@@ -179,12 +184,12 @@ async function main() {
         throw new Error(`Unknown command: ${args.command}`);
     }
   } catch (error) {
-    logError(error.message);
+    logError((error as Error).message);
     process.exit(1);
   }
 }
 
-function showHelp() {
+function showHelp(): void {
   console.log(`
 envman - Environment Variables Management CLI
 
@@ -230,7 +235,7 @@ Examples:
 `);
 }
 
-main().catch(err => {
-  logError(err.message);
+main().catch((err: unknown) => {
+  logError((err as Error).message);
   process.exit(1);
 });
