@@ -1,3 +1,5 @@
+import type { EnvSection, EnvVars } from '../manager.ts';
+
 // Color codes for terminal output
 const colors = {
   reset: '\x1b[0m',
@@ -7,25 +9,25 @@ const colors = {
   blue: '\x1b[34m',
   cyan: '\x1b[36m',
   gray: '\x1b[90m'
-};
+} as const;
 
-export function logError(message) {
+export function logError(message: string): void {
   console.error(`${colors.red}✖ ${message}${colors.reset}`);
 }
 
-export function logSuccess(message) {
+export function logSuccess(message: string): void {
   console.log(`${colors.green}✓ ${message}${colors.reset}`);
 }
 
-export function logInfo(message) {
+export function logInfo(message: string): void {
   console.log(`${colors.blue}ℹ ${message}${colors.reset}`);
 }
 
-export function logWarning(message) {
+export function logWarning(message: string): void {
   console.log(`${colors.yellow}⚠ ${message}${colors.reset}`);
 }
 
-export function table(vars) {
+export function table(vars: EnvVars): void {
   if (Object.keys(vars).length === 0) {
     console.log('No variables found');
     return;
@@ -51,7 +53,7 @@ export function table(vars) {
 }
 
 // Table like table(), but each section is printed under its comment heading
-export function sectionTable(sections) {
+export function sectionTable(sections: EnvSection[]): void {
   const all = sections.flatMap((section) => section.vars);
   if (all.length === 0) {
     console.log('No variables found');
