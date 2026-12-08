@@ -18,10 +18,7 @@
     "prepare": "tsc -p .",
     "start": "node src/cli.ts",
     "show": "node src/cli.ts list",
-    "vm": "node src/cli.ts vm fetch",
-    "example": "node examples/secure-storage.js",
-    "example:firebase": "node examples/firebase-storage.js",
-    "test": "node --test tests/**/*.test.js"
+    "vm": "node src/cli.ts vm fetch"
   },
   "keywords": [
     "env",
