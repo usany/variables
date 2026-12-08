@@ -274,11 +274,11 @@ See [DB_OPTIONS.md](./instructions/DB_OPTIONS.md) for detailed comparison.
 # Run file-based CLI
 node src/cli.ts --help
 
-# Run example
-node examples/secure-storage.js
+# Type-check
+npm run typecheck
 
-# Test
-npm test
+# Build to dist/
+npm run build
 ```
 
 ## Architecture
