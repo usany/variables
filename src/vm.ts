@@ -32,20 +32,63 @@ function sshCat(settings: VmSettings, remote: string): Promise<string> {
 }
 
 /**
+ * Return the block (lines between blank lines) whose leading comment is `# <name>`.
+ * The match ignores case but is otherwise exact, so "Practice" does not match "Practicing".
+ */
+export function extractBlock(content: string, name: string): string {
+  const wanted = name.trim().toLowerCase();
+  const block = content
+    .split(/\r?\n[ \t]*\r?\n/)
+    .map((b) => b.replace(/^\s+|\s+$/g, ''))
+    .find((b) => {
+      const first = b.split(/\r?\n/, 1)[0] ?? '';
+      return first.startsWith('#') && first.replace(/^#+\s*/, '').trim().toLowerCase() === wanted;
+    });
+  if (block === undefined) throw new Error(`No "# ${name}" block found in the remote env file`);
+  return `${block}\n`;
+}
+
+/**
+ * Read VM_HOST, VM_USER, VM_KEY and VM_ENV_PATH from a local env file, if it exists.
+ */
+function settingsFromFile(file: string): Partial<VmSettings> {
+  if (!existsSync(file)) return {};
+  const vars = EnvManager.parse(readFileSync(file, 'utf8').replace(/\r/g, ''));
+  return {
+    host: vars.VM_HOST || undefined,
+    user: vars.VM_USER || undefined,
+    keyPath: vars.VM_KEY || undefined,
+    envPath: vars.VM_ENV_PATH || undefined,
+  };
+}
+
+export interface FetchOptions {
+  /** Keep only the block headed `# <block>` from the remote file */
+  block?: string;
+}
+
+/**
  * Download the remote env file over SSH and save it locally (mode 0600).
+ * Connection settings are read from the local env file first (VM_HOST, VM_USER, VM_KEY,
+ * VM_ENV_PATH), then the environment and config file.
  * Returns the settings used and the path written.
  */
-export async function fetchVmEnv(outFile?: string): Promise<{ settings: VmSettings; file: string }> {
-  const settings = resolveVmSettings();
+export async function fetchVmEnv(
+  outFile?: string,
+  options: FetchOptions = {},
+): Promise<{ settings: VmSettings; file: string }> {
   const target = outFile
     ? path.resolve(outFile)
     : path.join(homedir(), '.config', 'envman', 'vm.env');
+  const settings = resolveVmSettings(settingsFromFile(target));
 
-  let content = await sshCat(settings, settings.envPath);
+  const remote = await sshCat(settings, settings.envPath);
+  let content = options.block ? extractBlock(remote, options.block) : remote;
 
   // Keep variables that exist only in the local file, so fetching never drops them
   if (existsSync(target)) {
-    const remoteKeys = new Set(Object.keys(EnvManager.parse(content)));
+    // Compare against the whole remote file, so other remote blocks are not kept as local-only
+    const remoteKeys = new Set(Object.keys(EnvManager.parse(remote.replace(/\r/g, ''))));
     const localOnly = readFileSync(target, 'utf8')
       .split(/\r?\n/)
       .filter((line) => {
