@@ -16,6 +16,7 @@
     "build": "tsc -p .",
     "typecheck": "tsc --noEmit -p .",
     "prepare": "tsc -p .",
+    "start": "node src/cli.ts",
     "show": "node src/cli.ts list",
     "vm": "node src/cli.ts vm fetch",
     "fetch": "node src/cli.ts vm fetch .env"
