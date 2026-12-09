@@ -39,10 +39,11 @@ async function handleConfig(params: string[]): Promise<void> {
   }
 }
 
-async function handleVm(params: string[]): Promise<void> {
+async function handleVm(params: string[], options: Record<string, string | true>): Promise<void> {
   const [action, outFile] = params;
-  if (action !== 'fetch') throw new Error('Usage: envman vm fetch [outputPath]');
-  const { settings, file } = await fetchVmEnv(outFile);
+  if (action !== 'fetch') throw new Error('Usage: envman vm fetch [outputPath] [--practice]');
+  const block = options.practice ? 'Practice' : undefined;
+  const { settings, file } = await fetchVmEnv(outFile, { block });
   logSuccess(`Saved ${settings.user}@${settings.host}:${settings.envPath} to ${file}`);
   const sections = await new EnvManager(file).listSections();
   sectionTable(sections);
@@ -71,7 +72,7 @@ async function main(): Promise<void> {
     }
 
     if (args.command === 'vm') {
-      await handleVm(args.params);
+      await handleVm(args.params, args.options);
       return;
     }
 
@@ -210,6 +211,7 @@ Commands:
   export                     Export variables in shell format
   config set|get|unset|list  Manage VM/SSH settings (vm.host, vm.user, vm.key, vm.env-path)
   vm fetch [outputPath]      Download the remote env file over SSH
+                             (VM_HOST/VM_USER/VM_KEY are read from that file if set)
   help                       Show this help message
 
 Options:
@@ -219,6 +221,7 @@ Options:
   --global, -g               Use environment variables instead of file
   --help, -h                 Show help
   --version, -v              Show version
+  --practice                 vm fetch: keep only the "# Practice" block
 
 Examples:
   envman set API_KEY "secret123" --file .env.production
@@ -232,6 +235,7 @@ Examples:
   envman config set vm.user ubuntu
   envman config set vm.key ~/.ssh/my_server_key
   envman vm fetch
+  envman vm fetch .env --practice
 `);
 }
 
