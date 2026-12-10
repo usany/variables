@@ -116,12 +116,14 @@ export function mergeNewKeys(local: string, remoteBlocks: string[]): { content: 
  * Variables already in the local file keep their values; only new keys are added.
  * Connection settings are read from the local env file first (VM_HOST, VM_USER, VM_KEY,
  * VM_ENV_PATH), then the environment and config file.
- * Returns the settings used, the path written and the keys added.
+ * Without `outFile` this is a dry run (status): `.env` is only read, to find the
+ * connection settings and the keys that would be new, and is never written.
+ * Returns the settings used, the path compared against, the new keys and whether it wrote.
  */
 export async function fetchVmEnv(
   outFile?: string,
   options: FetchOptions = {},
-): Promise<{ settings: VmSettings; file: string; added: string[] }> {
+): Promise<{ settings: VmSettings; file: string; added: string[]; written: boolean }> {
   const target = path.resolve(outFile || '.env');
   const settings = resolveVmSettings(settingsFromFile(target));
 
