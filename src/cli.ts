@@ -267,7 +267,7 @@ Commands:
   export                     Export variables in shell format
   config                     Edit VM/SSH settings interactively (host, user, key path)
   config set|get|unset|list  Manage VM/SSH settings (vm.host, vm.user, vm.key, vm.env-path)
-  vm [outputPath]            Download the remote env file over SSH (default: .env)
+  vm [outputPath]            Add new remote variables to outputPath; without it, only report them
                              (VM_HOST/VM_USER/VM_KEY are read from that file if set)
   help                       Show this help message
 
