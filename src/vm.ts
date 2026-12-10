@@ -123,9 +123,7 @@ export async function fetchVmEnv(
   outFile?: string,
   options: FetchOptions = {},
 ): Promise<{ settings: VmSettings; file: string; added: string[] }> {
-  const target = outFile
-    ? path.resolve(outFile)
-    : path.join(homedir(), '.config', 'envman', 'vm.env');
+  const target = path.resolve(outFile || '.env');
   const settings = resolveVmSettings(settingsFromFile(target));
 
   const remote = await sshCat(settings, settings.envPath);
