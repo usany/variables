@@ -35,8 +35,7 @@ commit_path() {
     echo "auto-commit: skipped protected file $p" >&2
     return 0
   fi
-  git commit -q --no-verify -m "chore: update $p" -m "$TRAILER" -- "$p" >/dev/null 2>&1 \
-    || git commit -q -m "chore: update $p" -m "$TRAILER" -- "$p" >/dev/null 2>&1 \
+  git commit -q -m "chore: update $p" -m "$TRAILER" -- "$p" >/dev/null 2>&1 \
     || echo "auto-commit: commit failed for $p" >&2
 }
 
