@@ -39,12 +39,36 @@ async function handleConfig(params: string[]): Promise<void> {
   }
 }
 
+// Options that are not block names when given to `vm fetch`
+const VM_RESERVED = new Set(['file', 'f', 'format', 'prefix', 'global', 'g', 'help', 'h', 'version', 'v', 'block']);
+
+/**
+ * Block names for `vm fetch`, taken from the input: every extra flag names a block
+ * (`--practice` -> "# Practice", `--practicing` -> "# Practicing"), and `--block a,b` names more.
+ */
+function blocksFromOptions(options: Record<string, string | true>): string[] {
+  const names: string[] = [];
+  for (const [key, value] of Object.entries(options)) {
+    if (key === 'block') {
+      if (typeof value !== 'string') throw new Error('Usage: --block <name>[,<name>...]');
+      names.push(...value.split(',').map((n) => n.trim()).filter(Boolean));
+    } else if (!VM_RESERVED.has(key)) {
+      if (value !== true) throw new Error(`--${key} takes no value; use --block <name> to name a block`);
+      names.push(key);
+    }
+  }
+  return [...new Set(names.map((n) => n.toLowerCase()))];
+}
+
 async function handleVm(params: string[], options: Record<string, string | true>): Promise<void> {
   const [action, outFile] = params;
-  if (action !== 'fetch') throw new Error('Usage: envman vm fetch [outputPath] [--practice]');
-  const block = options.practice ? 'Practice' : undefined;
-  const { settings, file } = await fetchVmEnv(outFile, { block });
-  logSuccess(`Saved ${settings.user}@${settings.host}:${settings.envPath} to ${file}`);
+  if (action !== 'fetch') throw new Error('Usage: envman vm fetch [outputPath] [--<block> ...]');
+  const blocks = blocksFromOptions(options);
+  const { settings, file, added } = await fetchVmEnv(outFile, { blocks });
+  const from = `${settings.user}@${settings.host}:${settings.envPath}`;
+  logSuccess(added.length > 0
+    ? `Added ${added.length} new variable(s) from ${from} to ${file}: ${added.join(', ')}`
+    : `No new variables in ${from}; ${file} unchanged`);
   const sections = await new EnvManager(file).listSections();
   sectionTable(sections);
 }
@@ -221,7 +245,10 @@ Options:
   --global, -g               Use environment variables instead of file
   --help, -h                 Show help
   --version, -v              Show version
-  --practice                 vm fetch: keep only the "# Practice" block
+  --<block>                  vm fetch: take only the "# <block>" block; repeat for more
+                             (e.g. --practice --practicing). Existing values are kept,
+                             only new keys are added
+  --block <name>[,<name>]    vm fetch: name blocks explicitly
 
 Examples:
   envman set API_KEY "secret123" --file .env.production
@@ -236,6 +263,7 @@ Examples:
   envman config set vm.key ~/.ssh/my_server_key
   envman vm fetch
   envman vm fetch .env --practice
+  envman vm fetch .env --practice --practicing
 `);
 }
 
