@@ -135,12 +135,13 @@ export async function fetchVmEnv(
   const local = existsSync(target) ? readFileSync(target, 'utf8') : '';
   const { content, added } = mergeNewKeys(local, blocks);
 
-  // Leave the local file alone (no rewrite, no create, no chmod) when nothing was added
-  if (added.length > 0) {
+  // Write only when an output file was given and something was added
+  const written = Boolean(outFile) && added.length > 0;
+  if (written) {
     await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
     await writeFile(target, content, { mode: 0o600 });
     await chmod(target, 0o600);
   }
 
-  return { settings, file: target, added };
+  return { settings, file: target, added, written };
 }
