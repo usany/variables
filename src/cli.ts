@@ -251,10 +251,10 @@ Options:
   --global, -g               Use environment variables instead of file
   --help, -h                 Show help
   --version, -v              Show version
-  --<block>                  vm fetch: take only the "# <block>" block; repeat for more
+  --<block>                  vm: take only the "# <block>" block; repeat for more
                              (e.g. --practice --practicing). Existing values are kept,
                              only new keys are added
-  --block <name>[,<name>]    vm fetch: name blocks explicitly
+  --block <name>[,<name>]    vm: name blocks explicitly
 
 Examples:
   envman set API_KEY "secret123" --file .env.production
