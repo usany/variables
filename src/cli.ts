@@ -45,11 +45,11 @@ async function handleConfig(params: string[]): Promise<void> {
   }
 }
 
-// Options that are not block names when given to `vm fetch`
+// Options that are not block names when given to `vm`
 const VM_RESERVED = new Set(['file', 'f', 'format', 'prefix', 'global', 'g', 'help', 'h', 'version', 'v', 'block']);
 
 /**
- * Block names for `vm fetch`, taken from the input: every extra flag names a block
+ * Block names for `vm`, taken from the input: every extra flag names a block
  * (`--practice` -> "# Practice", `--practicing` -> "# Practicing"), and `--block a,b` names more.
  */
 function blocksFromOptions(options: Record<string, string | true>): string[] {
