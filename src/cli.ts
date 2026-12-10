@@ -1,14 +1,36 @@
 #!/usr/bin/env node
 
-import { parseArgs } from './utils/parser.ts';
+import { parseArgs } from 'node:util';
 import { EnvManager } from './manager.ts';
 import { logError, logSuccess, table, sectionTable } from './utils/logger.ts';
 import { CONFIG_PATH, getSetting, setSetting, unsetSetting, listSettings } from './config.ts';
 import { fetchVmEnv } from './vm.ts';
 
-// A flag given without a value parses as `true`; treat that as "not set" for string options
-const str = (value: string | true | undefined): string | undefined =>
+type Options = Record<string, string | boolean | undefined>;
+
+// A string option given without a value parses as `true`; treat that as "not set"
+const str = (value: string | boolean | undefined): string | undefined =>
   typeof value === 'string' ? value : undefined;
+
+// Unknown flags are allowed (strict: false) because `vm` takes any `--<block>` flag
+function parseCliArgs(argv: string[]): { command: string | undefined; params: string[]; options: Options } {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    strict: false,
+    allowPositionals: true,
+    options: {
+      file: { type: 'string', short: 'f' },
+      format: { type: 'string' },
+      prefix: { type: 'string' },
+      block: { type: 'string' },
+      global: { type: 'boolean', short: 'g' },
+      help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
+    },
+  });
+  const [command, ...params] = positionals;
+  return { command, params, options: values as Options };
+}
 
 async function handleConfig(params: string[]): Promise<void> {
   const [action, name, value] = params;
