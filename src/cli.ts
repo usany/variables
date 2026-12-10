@@ -29,7 +29,6 @@ function parseCliArgs(argv: string[]): { command: string | undefined; params: st
     },
   });
   const [command, ...params] = positionals;
-  console.log(positionals)
   return { command, params, options: values as Options };
 }
 
