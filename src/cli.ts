@@ -88,7 +88,7 @@ function blocksFromOptions(options: Options): string[] {
   return [...new Set(names.map((n) => n.toLowerCase()))];
 }
 
-async function handleVm(params: string[], options: Record<string, string | true>): Promise<void> {
+async function handleVm(params: string[], options: Options): Promise<void> {
   const [outFile] = params;
   const blocks = blocksFromOptions(options);
   const { settings, file, added } = await fetchVmEnv(outFile, { blocks });
