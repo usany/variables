@@ -225,12 +225,12 @@ async function main(): Promise<void> {
         console.log(diff);
         break;
 
-      case 'export':
-        const exported = await manager.list();
-        Object.entries(exported).forEach(([k, v]) => {
-          console.log(`export ${k}="${v}"`);
-        });
-        break;
+      // case 'export':
+      //   const exported = await manager.list();
+      //   Object.entries(exported).forEach(([k, v]) => {
+      //     console.log(`export ${k}="${v}"`);
+      //   });
+      //   break;
 
       case 'help':
         showHelp();
