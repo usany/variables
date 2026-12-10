@@ -133,9 +133,12 @@ export async function fetchVmEnv(
   const local = existsSync(target) ? readFileSync(target, 'utf8') : '';
   const { content, added } = mergeNewKeys(local, blocks);
 
-  await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
-  await writeFile(target, content, { mode: 0o600 });
-  await chmod(target, 0o600);
+  // Leave the local file alone (no rewrite, no create, no chmod) when nothing was added
+  if (added.length > 0) {
+    await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+    await writeFile(target, content, { mode: 0o600 });
+    await chmod(target, 0o600);
+  }
 
   return { settings, file: target, added };
 }
