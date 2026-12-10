@@ -29,8 +29,14 @@ async function handleConfig(params: string[]): Promise<void> {
       unsetSetting(name);
       logSuccess(`Removed ${name}`);
       break;
-    case 'list':
     case undefined:
+      if (process.stdin.isTTY) {
+        const { runSettingsTui } = await import('./tui.ts');
+        runSettingsTui();
+        break;
+      }
+    // falls through: no terminal, so print the list instead
+    case 'list':
       console.log(`Config file: ${CONFIG_PATH}`);
       listSettings().forEach(({ name: n, value: v }) => console.log(`  ${n.padEnd(14)} ${v ?? '(not set)'}`));
       break;
@@ -233,6 +239,7 @@ Commands:
   merge <file1> <file2>      Merge two files
   diff <file1> <file2>       Compare two files
   export                     Export variables in shell format
+  config                     Edit VM/SSH settings interactively (host, user, key path)
   config set|get|unset|list  Manage VM/SSH settings (vm.host, vm.user, vm.key, vm.env-path)
   vm fetch [outputPath]      Download the remote env file over SSH
                              (VM_HOST/VM_USER/VM_KEY are read from that file if set)
