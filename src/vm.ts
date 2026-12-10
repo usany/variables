@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile, chmod } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolveVmSettings, type VmSettings } from './config.ts';
