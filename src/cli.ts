@@ -92,11 +92,15 @@ function blocksFromOptions(options: Options): string[] {
 async function handleVm(params: string[], options: Options): Promise<void> {
   const [outFile] = params;
   const blocks = blocksFromOptions(options);
-  const { settings, file, added } = await fetchVmEnv(outFile, { blocks });
+  const { settings, file, added, written } = await fetchVmEnv(outFile, { blocks });
   const from = `${settings.user}@${settings.host}:${settings.envPath}`;
-  logSuccess(added.length > 0
-    ? `Added ${added.length} new variable(s) from ${from} to ${file}: ${added.join(', ')}`
-    : `No new variables in ${from}; ${file} unchanged`);
+  if (added.length === 0) {
+    logSuccess(`No new variables in ${from}; ${file} unchanged`);
+  } else if (written) {
+    logSuccess(`Added ${added.length} new variable(s) from ${from} to ${file}: ${added.join(', ')}`);
+  } else {
+    logSuccess(`${added.length} new variable(s) in ${from} not in ${file}: ${added.join(', ')} (not written; pass an output path to add them)`);
+  }
   const sections = await new EnvManager(file).listSections();
   sectionTable(sections);
 }
