@@ -19,7 +19,8 @@
     "start": "node src/cli.ts",
     "list": "node src/cli.ts list",
     "config": "node src/tui.ts",
-    "vm": "node src/cli.ts vm fetch"
+    "status": "node src/cli.ts vm",
+    "import": "node src/cli.ts vm .env"
   },
   "keywords": [
     "env",
