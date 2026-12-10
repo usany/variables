@@ -267,9 +267,9 @@ Examples:
   envman config set vm.host 203.0.113.10
   envman config set vm.user ubuntu
   envman config set vm.key ~/.ssh/my_server_key
-  envman vm fetch
-  envman vm fetch .env --practice
-  envman vm fetch .env --practice --practicing
+  envman vm
+  envman vm .env --practice
+  envman vm .env --practice --practicing
 `);
 }
 
