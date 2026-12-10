@@ -91,16 +91,68 @@ export class EnvManager {
     return sections;
   }
 
+  // Quote values with spaces or special characters
+  static formatValue(v: string): string {
+    const needsQuotes = v.includes(' ') || v.includes('\n') || v.includes('=');
+    return needsQuotes ? `"${v.replace(/"/g, '\\"')}"` : v;
+  }
+
   // Format variables to .env file format
   static format(vars: EnvVars): string {
     return Object.entries(vars)
-      .map(([k, v]) => {
-        // Quote values with spaces or special characters
-        const needsQuotes = v.includes(' ') || v.includes('\n') || v.includes('=');
-        const quotedValue = needsQuotes ? `"${v.replace(/"/g, '\\"')}"` : v;
-        return `${k}=${quotedValue}`;
-      })
+      .map(([k, v]) => `${k}=${EnvManager.formatValue(v)}`)
       .join('\n') + '\n';
+  }
+
+  /**
+   * Apply changes to raw .env content without touching any other line: comments, blank
+   * lines, ordering, `export` prefixes and line endings are kept as they are.
+   * A key in `updates` has its line(s) rewritten in place, or is appended if absent;
+   * a key in `removals` has only its own line(s) removed.
+   */
+  static applyChanges(content: string, updates: EnvVars, removals: string[] = []): string {
+    const eol = content.includes('\r\n') ? '\r\n' : '\n';
+    const lines = content.length ? content.split(/\r?\n/) : [];
+    // A trailing newline leaves an empty last element; set it aside and restore it at the end
+    const hadTrailingNewline = lines.length > 0 && lines[lines.length - 1] === '';
+    if (hadTrailingNewline) lines.pop();
+
+    const bare = (k: string): string => k.trim().replace(/^export\s+/, '');
+    const updateMap = new Map(Object.entries(updates).map(([k, v]) => [bare(k), v]));
+    const removeSet = new Set(removals.map(bare));
+    const seen = new Set<string>();
+
+    const out: string[] = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const eqIndex = trimmed.indexOf('=');
+      if (!trimmed || trimmed.startsWith('#') || eqIndex === -1) {
+        out.push(line);
+        continue;
+      }
+
+      const rawKey = trimmed.slice(0, eqIndex).trim();
+      const key = bare(rawKey);
+      if (removeSet.has(key)) continue;
+
+      const value = updateMap.get(key);
+      if (value === undefined) {
+        out.push(line);
+        continue;
+      }
+
+      seen.add(key);
+      const indent = line.slice(0, line.length - line.trimStart().length);
+      out.push(`${indent}${rawKey}=${EnvManager.formatValue(value)}`);
+    }
+
+    for (const [key, value] of updateMap) {
+      if (!seen.has(key)) out.push(`${key}=${EnvManager.formatValue(value)}`);
+    }
+
+    if (out.length === 0) return '';
+    // Keep the file's own final-newline choice; a new file gets one
+    return out.join(eol) + (hadTrailingNewline || lines.length === 0 ? eol : '');
   }
 
   async set(key: string, value: string): Promise<void> {
@@ -109,9 +161,7 @@ export class EnvManager {
       return;
     }
 
-    const vars = await this.list();
-    vars[key] = value;
-    this._write(vars);
+    this._update({ [key]: value });
   }
 
   async get(key: string): Promise<string | null> {
@@ -154,9 +204,7 @@ export class EnvManager {
       return;
     }
 
-    const vars = await this.list();
-    delete vars[key];
-    this._write(vars);
+    this._update({}, [key]);
   }
 
   async loadFromFile(sourceFile: string): Promise<number> {
@@ -166,9 +214,7 @@ export class EnvManager {
 
     const content = readFileSync(sourceFile, 'utf-8');
     const newVars = EnvManager.parse(content);
-    const currentVars = await this.list();
-    const merged = { ...currentVars, ...newVars };
-    this._write(merged);
+    this._update(newVars);
 
     return Object.keys(newVars).length;
   }
@@ -273,11 +319,13 @@ export class EnvManager {
     return diffs.length > 0 ? diffs.join('\n') : 'Files are identical';
   }
 
-  private _write(vars: EnvVars): void {
+  // Edit the env file in place, keeping every line not being changed
+  private _update(updates: EnvVars, removals: string[] = []): void {
     const dir = dirname(this.file);
     if (dir && !existsSync(dir)) {
       mkdirSync(dir, { recursive: true });
     }
-    writeFileSync(this.file, EnvManager.format(vars), 'utf-8');
+    const content = existsSync(this.file) ? readFileSync(this.file, 'utf-8') : '';
+    writeFileSync(this.file, EnvManager.applyChanges(content, updates, removals), 'utf-8');
   }
 }
