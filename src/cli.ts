@@ -67,8 +67,7 @@ function blocksFromOptions(options: Record<string, string | true>): string[] {
 }
 
 async function handleVm(params: string[], options: Record<string, string | true>): Promise<void> {
-  const [action, outFile] = params;
-  if (action !== 'fetch') throw new Error('Usage: envman vm fetch [outputPath] [--<block> ...]');
+  const [outFile] = params;
   const blocks = blocksFromOptions(options);
   const { settings, file, added } = await fetchVmEnv(outFile, { blocks });
   const from = `${settings.user}@${settings.host}:${settings.envPath}`;
