@@ -74,7 +74,7 @@ const VM_RESERVED = new Set(['file', 'f', 'format', 'prefix', 'global', 'g', 'he
  * Block names for `vm`, taken from the input: every extra flag names a block
  * (`--practice` -> "# Practice", `--practicing` -> "# Practicing"), and `--block a,b` names more.
  */
-function blocksFromOptions(options: Record<string, string | true>): string[] {
+function blocksFromOptions(options: Options): string[] {
   const names: string[] = [];
   for (const [key, value] of Object.entries(options)) {
     if (key === 'block') {
