@@ -102,17 +102,17 @@ async function handleVm(params: string[], options: Options): Promise<void> {
 
 async function main(): Promise<void> {
   try {
-    const args = parseArgs(process.argv.slice(2));
-    const file = str(args.options.file) || str(args.options.f) || '.env';
+    const args = parseCliArgs(process.argv.slice(2));
+    const file = str(args.options.file) || '.env';
     const format = str(args.options.format) || 'table';
-    const globalMode = Boolean(args.options.global || args.options.g);
+    const globalMode = Boolean(args.options.global);
 
-    if (!args.command || args.options.help || args.options.h) {
+    if (!args.command || args.options.help) {
       showHelp();
       return;
     }
 
-    if (args.options.version || args.options.v) {
+    if (args.options.version) {
       console.log('envman 1.0.0');
       return;
     }
