@@ -230,21 +230,6 @@ export class EnvManager {
     writeFileSync(destFile, EnvManager.format(vars), 'utf-8');
   }
 
-  async copyFile(sourceFile: string, destFile: string): Promise<void> {
-    if (!existsSync(sourceFile)) {
-      throw new Error(`File not found: ${sourceFile}`);
-    }
-
-    const content = readFileSync(sourceFile, 'utf-8');
-    const dir = dirname(destFile);
-    
-    if (dir && !existsSync(dir)) {
-      mkdirSync(dir, { recursive: true });
-    }
-
-    writeFileSync(destFile, content, 'utf-8');
-  }
-
   async validate(file: string): Promise<ValidationResult> {
     if (!existsSync(file)) {
       return { valid: false, errors: [`File not found: ${file}`] };
@@ -288,35 +273,6 @@ export class EnvManager {
     const vars2 = EnvManager.parse(content2);
 
     return { ...vars1, ...vars2 };
-  }
-
-  async diff(file1: string, file2: string): Promise<string> {
-    if (!existsSync(file1)) throw new Error(`File not found: ${file1}`);
-    if (!existsSync(file2)) throw new Error(`File not found: ${file2}`);
-
-    const content1 = readFileSync(file1, 'utf-8');
-    const content2 = readFileSync(file2, 'utf-8');
-
-    const vars1 = EnvManager.parse(content1);
-    const vars2 = EnvManager.parse(content2);
-
-    const allKeys = new Set([...Object.keys(vars1), ...Object.keys(vars2)]);
-    const diffs: string[] = [];
-
-    for (const key of allKeys) {
-      const val1 = vars1[key];
-      const val2 = vars2[key];
-
-      if (val1 === undefined) {
-        diffs.push(`+ ${key}="${val2}" (only in ${file2})`);
-      } else if (val2 === undefined) {
-        diffs.push(`- ${key}="${val1}" (only in ${file1})`);
-      } else if (val1 !== val2) {
-        diffs.push(`~ ${key}: "${val1}" → "${val2}"`);
-      }
-    }
-
-    return diffs.length > 0 ? diffs.join('\n') : 'Files are identical';
   }
 
   // Edit the env file in place, keeping every line not being changed

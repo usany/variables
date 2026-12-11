@@ -192,12 +192,6 @@ async function main(): Promise<void> {
         logSuccess(`Saved variables to ${p0}`);
         break;
 
-      case 'copy':
-        if (p0 === undefined || p1 === undefined) throw new Error('Usage: envman copy <source> <dest>');
-        await manager.copyFile(p0, p1);
-        logSuccess(`Copied ${p0} to ${p1}`);
-        break;
-
       case 'validate':
         if (p0 === undefined) throw new Error('Usage: envman validate <file>');
         const result = await manager.validate(p0);
@@ -217,19 +211,6 @@ async function main(): Promise<void> {
         } else {
           table(merged);
         }
-        break;
-
-      case 'diff':
-        if (p0 === undefined || p1 === undefined) throw new Error('Usage: envman diff <file1> <file2>');
-        const diff = await manager.diff(p0, p1);
-        console.log(diff);
-        break;
-
-      case 'export':
-        const exported = await manager.list();
-        Object.entries(exported).forEach(([k, v]) => {
-          console.log(`export ${k}="${v}"`);
-        });
         break;
 
       case 'help':
@@ -259,11 +240,8 @@ Commands:
   delete <key> (del, rm)     Delete an environment variable
   load <file>                Load variables from a file
   save <file>                Save variables to a file
-  copy <source> <dest>       Copy variables from one file to another
   validate <file>            Validate a file
   merge <file1> <file2>      Merge two files
-  diff <file1> <file2>       Compare two files
-  export                     Export variables in shell format
   config                     Edit VM/SSH settings interactively (host, user, key path)
   config set|get|unset|list  Manage VM/SSH settings (vm.host, vm.user, vm.key, vm.env-path)
   vm [outputPath]            Add new remote variables to outputPath; without it, only report them
@@ -288,8 +266,6 @@ Examples:
   envman list --format json
   envman load .env.example
   envman validate .env
-  envman diff .env .env.example
-  envman export | bash
   envman config set vm.host 203.0.113.10
   envman config set vm.user ubuntu
   envman config set vm.key ~/.ssh/my_server_key
