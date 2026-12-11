@@ -24,6 +24,20 @@ A comprehensive Node.js CLI tool for managing environment variables safely. Feat
 
 ## Installation
 
+### Quick install (macOS / Linux / Git Bash, requires Node.js 22+)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | sh
+```
+
+Install a specific branch, tag or commit with `ENVMAN_REF`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | ENVMAN_REF=v1.0.0 sh
+```
+
+### From source
+
 ```bash
 npm install
 npm install sqlite3  # For secure storage
