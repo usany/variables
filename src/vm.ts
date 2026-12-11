@@ -115,7 +115,7 @@ export function mergeNewKeys(local: string, remoteBlocks: string[]): { content: 
  * Download the remote env file over SSH and add its variables to the local file (mode 0600).
  * Variables already in the local file keep their values; only new keys are added.
  * Connection settings are read from the local env file first (VM_HOST, VM_USER, VM_KEY,
- * VM_ENV_PATH), then the environment and config file.
+ * VM_ENV_PATH), then the config file.
  * Without `outFile` this is a dry run (status): `.env` is only read, to find the
  * connection settings and the keys that would be new, and is never written.
  * Returns the settings used, the path compared against, the new keys and whether it wrote.

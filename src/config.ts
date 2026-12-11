@@ -91,22 +91,22 @@ function expandHome(p: string): string {
 }
 
 /**
- * Resolve VM/SSH settings. Priority: explicit overrides > environment variables > config file > defaults.
+ * Resolve VM/SSH settings. Priority: explicit overrides > config file > defaults.
  */
 export function resolveVmSettings(overrides: Partial<VmSettings> = {}): VmSettings {
   const saved = loadConfig().vm || {};
-  const pick = (override: string | undefined, envName: string, field: VmField): string | undefined =>
-    override || process.env[envName] || saved[field];
+  const pick = (override: string | undefined, field: VmField): string | undefined =>
+    override || saved[field];
 
-  const host = pick(overrides.host, 'VM_HOST', 'host');
+  const host = pick(overrides.host, 'host');
   if (!host) {
     throw new Error('No server configured. Set one with: envman config set vm.host <host>');
   }
 
   return {
     host,
-    user: pick(overrides.user, 'VM_USER', 'user') || userInfo().username,
-    keyPath: expandHome(pick(overrides.keyPath, 'VM_KEY', 'keyPath') || '~/.ssh/id_rsa'),
-    envPath: pick(overrides.envPath, 'VM_ENV_PATH', 'envPath') || '~/.env',
+    user: pick(overrides.user, 'user') || userInfo().username,
+    keyPath: expandHome(pick(overrides.keyPath, 'keyPath') || '~/.ssh/id_rsa'),
+    envPath: pick(overrides.envPath, 'envPath') || '~/.env',
   };
 }
