@@ -4,10 +4,9 @@ import path from 'node:path';
 
 /**
  * User settings for the VM / SSH features, stored outside the repo.
- * Location: $ENVMAN_CONFIG, or ~/.config/envman/config.json.
+ * Location: ~/.config/envman/config.json.
  */
-export const CONFIG_PATH: string = process.env.ENVMAN_CONFIG
-  || path.join(homedir(), '.config', 'envman', 'config.json');
+export const CONFIG_PATH: string = path.join(homedir(), '.config', 'envman', 'config.json');
 
 // Setting name shown to the user -> field stored under `vm` in the config file
 const VM_KEYS = {
