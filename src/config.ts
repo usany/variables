@@ -60,7 +60,8 @@ function fieldFor(name: string): VmField {
 }
 
 export function getSetting(name: string): string | undefined {
-  return loadConfig().vm?.[fieldFor(name)];
+  const field = fieldFor(name);
+  return loadConfig().vm?.[field];
 }
 
 export function setSetting(name: string, value: string): void {

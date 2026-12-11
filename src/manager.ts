@@ -41,7 +41,7 @@ export class EnvManager {
       const eqIndex = trimmed.indexOf('=');
       if (eqIndex === -1) continue;
 
-      const key = trimmed.slice(0, eqIndex).trim();
+      const key = trimmed.slice(0, eqIndex).trim().replace(/^export\s+/, '');
       let value = trimmed.slice(eqIndex + 1).trim();
 
       // Remove quotes if present
@@ -250,7 +250,7 @@ export class EnvManager {
           continue;
         }
 
-        const key = line.slice(0, eqIndex).trim();
+        const key = line.slice(0, eqIndex).trim().replace(/^export\s+/, '');
         if (!key.match(/^[A-Z_][A-Z0-9_]*$/i)) {
           errors.push(`Line ${i + 1}: Invalid key name: ${key}`);
         }

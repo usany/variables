@@ -15,6 +15,7 @@
   "scripts": {
     "build": "tsc -p .",
     "typecheck": "tsc --noEmit -p .",
+    "test": "node --test \"test/**/*.test.ts\"",
     "prepare": "tsc -p .",
     "start": "node src/cli.ts",
     "list": "node src/cli.ts list",
