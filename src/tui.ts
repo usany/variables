@@ -16,7 +16,7 @@ const c = {
 const HINTS: Record<SettingName, string> = {
   'vm.host': 'Server IP or hostname',
   'vm.user': 'SSH user (default: local username)',
-  'vm.key': 'Path to SSH private key',
+  'vm.key': 'Path to SSH private key (default: ~/.ssh/id_rsa)',
   'vm.env-path': 'Remote env file path (default: ~/.env)',
 };
 
