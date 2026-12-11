@@ -24,17 +24,41 @@ A comprehensive Node.js CLI tool for managing environment variables safely. Feat
 
 ## Installation
 
-### Quick install (macOS / Linux / Git Bash, requires Node.js 22+)
+### Quick install (no Node.js needed)
+
+Downloads a standalone binary for macOS (x64/arm64), Linux (x64/arm64, glibc) or Windows x64 (Git Bash), verifies its checksum and puts it in `~/.local/bin`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | sh
 ```
 
-Install a specific branch, tag or commit with `ENVMAN_REF`:
+Options, set as environment variables on `sh`:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ENVMAN_VERSION` | `latest` | Release tag to install, e.g. `v1.0.0` |
+| `ENVMAN_INSTALL_DIR` | `~/.local/bin` | Where to put the binary |
+| `ENVMAN_DOWNLOAD_BASE` | GitHub Releases | Mirror URL holding the binaries and `SHA256SUMS` |
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | ENVMAN_REF=v1.0.0 sh
+curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | ENVMAN_VERSION=v1.0.0 sh
 ```
+
+Every push to the `bravo` branch publishes a `bravo-latest` prerelease. To install the newest build from that branch:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/usany/variables/bravo/install.sh | ENVMAN_VERSION=bravo-latest sh
+```
+
+### Releasing binaries
+
+Binaries are built with Node's [single executable applications](https://nodejs.org/api/single-executable-applications.html) feature. Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds every platform and publishes a GitHub Release with a `SHA256SUMS` file:
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+To build a binary for the current machine locally: `pnpm run build:sea` (output in `dist-bin/`).
 
 ### From source
 

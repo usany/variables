@@ -20,7 +20,8 @@
     "list": "node src/cli.ts list",
     "config": "node src/tui.ts",
     "status": "node src/cli.ts vm",
-    "import": "node src/cli.ts vm .env"
+    "import": "node src/cli.ts vm .env",
+    "build:sea": "node scripts/build-sea.mjs"
   },
   "keywords": [
     "env",
@@ -38,6 +39,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "postject": "1.0.0-alpha.6",
     "typescript": "^7.0.2"
   }
 }

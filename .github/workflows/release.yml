@@ -1,0 +1,84 @@
+name: release
+
+# Push a tag like v1.0.0 to build standalone binaries and publish a GitHub Release.
+# Pushes to the bravo branch publish a rolling prerelease, "bravo-latest", that
+# is replaced on every push; install it with ENVMAN_VERSION=bravo-latest.
+on:
+  push:
+    tags: ['v*']
+    branches: [bravo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest,    name: envman-linux-x64 }
+          - { runner: ubuntu-24.04-arm, name: envman-linux-arm64 }
+          - { runner: macos-15-intel,   name: envman-darwin-x64 }
+          - { runner: macos-latest,     name: envman-darwin-arm64 }
+          - { runner: windows-latest,   name: envman-windows-x64.exe }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/build-sea.mjs
+      - name: Smoke test
+        shell: bash
+        run: ./dist-bin/${{ matrix.name }} --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist-bin/${{ matrix.name }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Checksums
+        working-directory: out
+        run: sha256sum envman-* > SHA256SUMS && cat SHA256SUMS
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" out/*
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+      - name: Publish rolling branch prerelease
+        if: github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}-latest
+        run: |
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "$GITHUB_REF_NAME (latest build)" \
+            --notes "Built from $GITHUB_REF_NAME at $GITHUB_SHA. Replaced on every push.
+          Install: curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/install.sh | ENVMAN_VERSION=$TAG sh"

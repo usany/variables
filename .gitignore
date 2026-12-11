@@ -60,3 +60,6 @@ coverage/
 # Distribution
 dist/
 build/
+
+# Standalone binaries (scripts/build-sea.mjs)
+dist-bin/
