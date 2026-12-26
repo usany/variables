@@ -35,35 +35,42 @@ function refresh(): void {
 const LION_GAP = '   ';
 const LION_TEXT_WIDTH = 40;
 
-/** Word-wraps text to the given width. */
+/** Word-wraps text to the given width. Words longer than the width are split across lines. */
 function wrap(text: string, width: number): string[] {
   const out: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/)) {
-    if (line && line.length + 1 + word.length > width) {
+    let rest = word;
+    while (rest.length > width) {
+      if (line) {
+        out.push(line);
+        line = '';
+      }
+      out.push(rest.slice(0, width));
+      rest = rest.slice(width);
+    }
+    if (line && line.length + 1 + rest.length > width) {
       out.push(line);
-      line = word;
+      line = rest;
     } else {
-      line = line ? `${line} ${word}` : word;
+      line = line ? `${line} ${rest}` : rest;
     }
   }
   if (line) out.push(line);
   return out;
 }
 
-/** Lion sprite with its description set to the right, row by row. */
+/** Lion sprite with its description set to the right, wrapped to the space left in the terminal. */
 function lionBlock(): string[] {
   const sprite = renderLion('main');
   const spriteWidth = LIONS.main.grid[0]!.length;
-  // Wrap at a fixed width, then cut each line to the space right of the sprite. Cutting
-  // (rather than re-wrapping) keeps long lines from spilling onto the sprite's column.
-  const available = Math.max(0, (process.stdout.columns || 80) - spriteWidth - LION_GAP.length);
-  const text = wrap(LIONS.main.description, LION_TEXT_WIDTH);
+  const available = (process.stdout.columns || 80) - spriteWidth - LION_GAP.length;
+  const width = Math.max(1, Math.min(LION_TEXT_WIDTH, available));
+  const text = wrap(LIONS.main.description, width);
   const rows = Math.max(sprite.length, text.length);
   return Array.from({ length: rows }, (_, i) => {
     const left = sprite[i] ?? ' '.repeat(spriteWidth);
-    const shown = (text[i] ?? '').slice(0, available);
-    const right = shown ? `${c.dim}${shown}${c.reset}` : '';
+    const right = text[i] ? `${c.dim}${text[i]}${c.reset}` : '';
     return `${left}${LION_GAP}${right}`;
   });
 }
