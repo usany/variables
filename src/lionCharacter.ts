@@ -55,15 +55,14 @@ function hexToRgb(hex: string): [number, number, number] {
 
 /**
  * Renders a sprite as terminal lines using half-block characters, so each text row
- * carries two pixel rows. Transparent pixels show the terminal's own background.
+ * carries two pixel rows. Transparent pixels show the terminal's own background: a
+ * half-block's foreground is only used for a coloured half, never for a transparent one.
  */
 export function renderLion(name: LionName = 'main'): string[] {
   const sprite: Sprite = LIONS[name];
-  const color = (ch: string | undefined, layer: 'fg' | 'bg'): string => {
+  const colour = (ch: string | undefined): string | undefined => {
     const hex = ch === undefined || ch === '.' ? undefined : sprite.pal[ch];
-    if (!hex) return layer === 'fg' ? '\x1b[39m' : '\x1b[49m';
-    const [r, g, b] = hexToRgb(hex);
-    return `\x1b[${layer === 'fg' ? 38 : 48};2;${r};${g};${b}m`;
+    return hex ? hexToRgb(hex).join(';') : undefined;
   };
 
   const lines: string[] = [];
@@ -72,7 +71,12 @@ export function renderLion(name: LionName = 'main'): string[] {
     const bottom = sprite.grid[y + 1] ?? '';
     let line = '';
     for (let x = 0; x < top.length; x++) {
-      line += color(top[x], 'fg') + color(bottom[x], 'bg') + '▀';
+      const t = colour(top[x]);
+      const b = colour(bottom[x]);
+      if (t && b) line += `\x1b[38;2;${t}m\x1b[48;2;${b}m▀`;
+      else if (t) line += `\x1b[38;2;${t}m\x1b[49m▀`;
+      else if (b) line += `\x1b[38;2;${b}m\x1b[49m▄`;
+      else line += '\x1b[49m ';
     }
     lines.push(line + RESET);
   }
