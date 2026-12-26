@@ -5,10 +5,10 @@
 
 type Sprite = {
   description: string;
-  bg: string;
-  eye: string;
-  lid: string;
-  motion: string;
+  // bg: string;
+  // eye: string;
+  // lid: string;
+  // motion: string;
   pal: Record<string, string>;
   grid: string[];
 };
@@ -18,7 +18,7 @@ export const LIONS = {
     description: 'envman - Environment variables management CLI with encrypted storage: '
       + 'file-based editing (get/set/delete, merge, diff, validate) and AES-256-GCM encrypted '
       + 'storage with audit logging, integrity checks and key rotation.',
-    bg: '#FAF9F5', eye: '#141413', lid: 'c', motion: 'bob',
+    // bg: '#FAF9F5', eye: '#141413', lid: 'c', motion: 'bob',
     pal: {
       a: '#7A3B24', b: '#E9B44C', c: '#D97757',
       d: '#FBE9D0', e: '#E07A8A', f: '#141413',
