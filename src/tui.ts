@@ -54,10 +54,14 @@ function wrap(text: string, width: number): string[] {
 /** Lion sprite with its description set to the right, row by row. */
 function lionBlock(): string[] {
   const sprite = renderLion('main');
-  const text = wrap(LIONS.main.description, LION_TEXT_WIDTH);
+  const spriteWidth = LIONS.main.grid[0]!.length;
+  // Keep the text inside the terminal, to the right of the sprite and its gap.
+  const available = (process.stdout.columns || 80) - spriteWidth - LION_GAP.length;
+  const width = Math.max(10, Math.min(LION_TEXT_WIDTH, available));
+  const text = wrap(LIONS.main.description, width);
   const rows = Math.max(sprite.length, text.length);
   return Array.from({ length: rows }, (_, i) => {
-    const left = sprite[i] ?? ' '.repeat(16);
+    const left = sprite[i] ?? ' '.repeat(spriteWidth);
     const right = text[i] ? `${c.dim}${text[i]}${c.reset}` : '';
     return `${left}${LION_GAP}${right}`;
   });
