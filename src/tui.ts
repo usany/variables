@@ -55,14 +55,15 @@ function wrap(text: string, width: number): string[] {
 function lionBlock(): string[] {
   const sprite = renderLion('main');
   const spriteWidth = LIONS.main.grid[0]!.length;
-  // Keep the text inside the terminal, to the right of the sprite and its gap.
-  const available = (process.stdout.columns || 80) - spriteWidth - LION_GAP.length;
-  const width = Math.max(10, Math.min(LION_TEXT_WIDTH, available));
-  const text = wrap(LIONS.main.description, width);
+  // Wrap at a fixed width, then cut each line to the space right of the sprite. Cutting
+  // (rather than re-wrapping) keeps long lines from spilling onto the sprite's column.
+  const available = Math.max(0, (process.stdout.columns || 80) - spriteWidth - LION_GAP.length);
+  const text = wrap(LIONS.main.description, LION_TEXT_WIDTH);
   const rows = Math.max(sprite.length, text.length);
   return Array.from({ length: rows }, (_, i) => {
     const left = sprite[i] ?? ' '.repeat(spriteWidth);
-    const right = text[i] ? `${c.dim}${text[i]}${c.reset}` : '';
+    const shown = (text[i] ?? '').slice(0, available);
+    const right = shown ? `${c.dim}${shown}${c.reset}` : '';
     return `${left}${LION_GAP}${right}`;
   });
 }
