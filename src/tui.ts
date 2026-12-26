@@ -2,7 +2,7 @@
 
 import readline from 'node:readline';
 import { CONFIG_PATH, listSettings, setSetting, unsetSetting, type SettingName } from './config.ts';
-import { renderLion } from './lionCharacter.ts';
+import { LIONS, renderLion } from './lionCharacter.ts';
 
 const ESC = '\x1b[';
 const c = {
@@ -32,9 +32,40 @@ function refresh(): void {
   if (selected >= items.length) selected = Math.max(0, items.length - 1);
 }
 
+const LION_GAP = '   ';
+const LION_TEXT_WIDTH = 40;
+
+/** Word-wraps text to the given width. */
+function wrap(text: string, width: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    if (line && line.length + 1 + word.length > width) {
+      out.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+/** Lion sprite with its description set to the right, row by row. */
+function lionBlock(): string[] {
+  const sprite = renderLion('main');
+  const text = wrap(LIONS.main.description, LION_TEXT_WIDTH);
+  const rows = Math.max(sprite.length, text.length);
+  return Array.from({ length: rows }, (_, i) => {
+    const left = sprite[i] ?? ' '.repeat(16);
+    const right = text[i] ? `${c.dim}${text[i]}${c.reset}` : '';
+    return `${left}${LION_GAP}${right}`;
+  });
+}
+
 function render(): void {
   const lines: string[] = [];
-  lines.push(...renderLion('main'));
+  lines.push(...lionBlock());
   lines.push('');
   lines.push(`${c.bold}envman settings${c.reset}  ${c.dim}${CONFIG_PATH}${c.reset}`);
   lines.push('');

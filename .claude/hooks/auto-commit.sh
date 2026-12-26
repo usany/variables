@@ -33,7 +33,9 @@ done
 
 git diff --cached --quiet && exit 0
 
-mapfile -t files < <(git diff --cached --name-only)
+# Read the file list with a loop: macOS ships bash 3.2, which has no mapfile.
+files=()
+while IFS= read -r f; do files+=("$f"); done < <(git diff --cached --name-only)
 if [ "${#files[@]}" -le 3 ]; then
   list=$(printf '%s, ' "${files[@]}")
   subject="chore: update ${list%, }"
