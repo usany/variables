@@ -175,6 +175,8 @@ export function runSettingsTui(): void {
   process.stdin.resume();
   process.stdout.write(`${ESC}?25l`);
   process.stdin.on('keypress', onKey);
+  // The description wraps to the terminal width, so redraw when the window changes size.
+  process.stdout.on('resize', render);
   render();
 }
 
