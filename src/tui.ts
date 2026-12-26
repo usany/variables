@@ -2,6 +2,7 @@
 
 import readline from 'node:readline';
 import { CONFIG_PATH, listSettings, setSetting, unsetSetting, type SettingName } from './config.ts';
+import { renderLion } from './lionCharacter.ts';
 
 const ESC = '\x1b[';
 const c = {
@@ -33,6 +34,8 @@ function refresh(): void {
 
 function render(): void {
   const lines: string[] = [];
+  lines.push(...renderLion('main'));
+  lines.push('');
   lines.push(`${c.bold}envman settings${c.reset}  ${c.dim}${CONFIG_PATH}${c.reset}`);
   lines.push('');
   items.forEach((item, i) => {
