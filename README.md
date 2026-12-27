@@ -26,13 +26,19 @@ A comprehensive Node.js CLI tool for managing environment variables safely. Feat
 
 ### Quick install (no Node.js needed)
 
-Downloads a standalone binary for macOS (x64/arm64), Linux (x64/arm64, glibc) or Windows x64 (Git Bash), verifies its checksum and puts it in `~/.local/bin`:
+Downloads a standalone binary for macOS (x64/arm64), Linux (x64/arm64, glibc) or Windows x64, verifies its checksum and puts it in `~/.local/bin`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | sh
 ```
 
-Options, set as environment variables on `sh`:
+On Windows, in PowerShell (Git Bash can use the command above):
+
+```powershell
+irm https://raw.githubusercontent.com/usany/variables/main/install.ps1 | iex
+```
+
+Options, set as environment variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -44,10 +50,18 @@ Options, set as environment variables on `sh`:
 curl -fsSL https://raw.githubusercontent.com/usany/variables/main/install.sh | ENVMAN_VERSION=v1.0.0 sh
 ```
 
+```powershell
+$env:ENVMAN_VERSION = 'v1.0.0'; irm https://raw.githubusercontent.com/usany/variables/main/install.ps1 | iex
+```
+
 Every push to the `bravo` branch publishes a `bravo-latest` prerelease. To install the newest build from that branch:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/usany/variables/bravo/install.sh | ENVMAN_VERSION=bravo-latest sh
+```
+
+```powershell
+$env:ENVMAN_VERSION = 'bravo-latest'; irm https://raw.githubusercontent.com/usany/variables/bravo/install.ps1 | iex
 ```
 
 ### Releasing binaries
